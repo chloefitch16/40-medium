@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lexi Eats ATX - Your Weekly Austin Restaurant Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coral: #FF6B6B;
+      --coral-dark: #E85555;
+      --peach: #FFEAA7;
+      --mint: #55EFC4;
+      --lavender: #A29BFE;
+      --sky: #74B9FF;
+      --pink: #FD79A8;
+      --orange: #FAB1A0;
+      --dark: #2D3436;
+      --gray: #636E72;
+      --light: #F8F9FA;
+      --white: #FFFFFF;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+
+    /* ========== SPLASH SCREEN ========== */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--coral) 0%, var(--pink) 50%, var(--lavender) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.6s, transform 0.6s;
+    }
+    #splash.hidden { opacity: 0; transform: scale(1.05); pointer-events: none; }
+    #splash h1 {
+      font-size: 3.5rem;
+      color: white;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      margin-bottom: 0.5rem;
+    }
+    #splash p {
+      color: rgba(255,255,255,0.9);
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    #splash .logo-icon {
+      font-size: 5rem;
+      margin-bottom: 1rem;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    .start-btn {
+      background: white;
+      color: var(--coral);
+      border: none;
+      padding: 16px 48px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(0,0,0,0.2); }
+
+    /* ========== QUIZ ========== */
+    #quiz {
+      display: none;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .quiz-container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .quiz-header h2 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, var(--coral), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #E0E0E0;
+      border-radius: 4px;
+      margin: 1.5rem 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--coral), var(--pink), var(--lavender));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .progress-text {
+      text-align: center;
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .question-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.4s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .question-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+    .question-card .subtitle {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .option-btn {
+      background: var(--light);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: center;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+    }
+    .option-btn:hover {
+      border-color: var(--coral);
+      background: #FFF5F5;
+      transform: translateY(-2px);
+    }
+    .option-btn.selected {
+      border-color: var(--coral);
+      background: linear-gradient(135deg, #FFF5F5, #FFF0F0);
+      box-shadow: 0 2px 12px rgba(255,107,107,0.2);
+    }
+    .option-btn .option-emoji {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .option-btn .option-label {
+      font-weight: 600;
+      display: block;
+    }
+    .option-btn .option-desc {
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin-top: 4px;
+      display: block;
+    }
+    .quiz-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+    .nav-btn {
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+      border: none;
+    }
+    .nav-btn.back {
+      background: var(--light);
+      color: var(--gray);
+      border: 2px solid #E0E0E0;
+    }
+    .nav-btn.next {
+      background: linear-gradient(135deg, var(--coral), var(--pink));
+      color: white;
+      box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-btn.next:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,107,0.4); }
+
+    /* Multi-select hint */
+    .multi-hint {
+      background: #FFF3E0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: #E65100;
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    /* ========== RESULTS / APP ========== */
+    #app {
+      display: none;
+      min-height: 100vh;
+    }
+    .app-header {
+      background: linear-gradient(135deg, var(--coral) 0%, var(--pink) 50%, var(--lavender) 100%);
+      padding: 2rem 1.5rem 3rem;
+      color: white;
+      text-align: center;
+      position: relative;
+    }
+    .app-header h1 { font-size: 2rem; margin-bottom: 0.3rem; }
+    .app-header p { opacity: 0.9; }
+    .week-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(10px);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 0.8rem;
+    }
+    .header-actions {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      display: flex;
+      gap: 8px;
+    }
+    .header-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+    .header-btn:hover { background: rgba(255,255,255,0.35); }
+
+    .taste-profile {
+      max-width: 720px;
+      margin: -1.5rem auto 1.5rem;
+      padding: 0 1rem;
+    }
+    .taste-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .taste-card h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .taste-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .taste-tag {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .taste-tag.high { background: #E8F5E9; color: #2E7D32; }
+    .taste-tag.medium { background: #FFF3E0; color: #E65100; }
+    .taste-tag.low { background: #FFEBEE; color: #C62828; }
+
+    .restaurants-section {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 1rem 3rem;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .restaurant-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: slideUp 0.5s ease;
+    }
+    .restaurant-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .restaurant-img {
+      height: 200px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .restaurant-img .match-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .restaurant-img .cuisine-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: var(--coral);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .restaurant-body {
+      padding: 1.2rem 1.5rem;
+    }
+    .restaurant-body h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.3rem;
+    }
+    .restaurant-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .restaurant-meta .stars { color: #F9A825; }
+    .restaurant-meta .price { font-weight: 700; color: #2E7D32; }
+    .restaurant-desc {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #555;
+      margin-bottom: 1rem;
+    }
+    .restaurant-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 1rem;
+    }
+    .highlight-tag {
+      background: var(--light);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--gray);
+    }
+    .restaurant-menu {
+      border-top: 1px solid #F0F0F0;
+      padding-top: 1rem;
+    }
+    .restaurant-menu h4 {
+      font-size: 0.9rem;
+      color: var(--gray);
+      margin-bottom: 0.6rem;
+    }
+    .menu-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .menu-item {
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      background: #FAFAFA;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .menu-item .item-price { color: var(--gray); font-weight: 600; }
+    .restaurant-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 1rem;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.88rem;
+    }
+    .action-btn.save {
+      background: linear-gradient(135deg, var(--coral), var(--pink));
+      color: white;
+    }
+    .action-btn.skip {
+      background: var(--light);
+      color: var(--gray);
+    }
+    .action-btn.visited {
+      background: linear-gradient(135deg, var(--mint), #00B894);
+      color: white;
+    }
+    .action-btn:hover { transform: translateY(-1px); }
+
+    /* ========== SAVED LIST PANEL ========== */
+    .panel-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 500;
+    }
+    .panel-overlay.active { display: block; }
+    .side-panel {
+      position: fixed;
+      right: -400px;
+      top: 0;
+      bottom: 0;
+      width: 380px;
+      max-width: 90vw;
+      background: white;
+      z-index: 501;
+      transition: right 0.4s ease;
+      overflow-y: auto;
+      padding: 2rem 1.5rem;
+    }
+    .side-panel.active { right: 0; }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .panel-header h3 { font-size: 1.3rem; }
+    .panel-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+    .saved-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: var(--light);
+    }
+    .saved-item .saved-emoji { font-size: 1.5rem; }
+    .saved-item .saved-info h4 { font-size: 0.95rem; }
+    .saved-item .saved-info p { font-size: 0.8rem; color: var(--gray); }
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--gray);
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    /* ========== MODAL FOR RETAKE ========== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 600;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+    .modal h3 { margin-bottom: 0.5rem; }
+    .modal p { color: var(--gray); margin-bottom: 1.5rem; }
+    .modal-btns { display: flex; gap: 10px; }
+    .modal-btns button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .modal-btns .cancel { background: var(--light); color: var(--gray); }
+    .modal-btns .confirm { background: var(--coral); color: white; }
+
+    /* ========== LOADING ANIMATION ========== */
+    .loading-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: white;
+      z-index: 900;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .loading-screen.active { display: flex; }
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid #F0F0F0;
+      border-top-color: var(--coral);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 1.5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      color: var(--dark);
+    }
+    .loading-subtext {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 600px) {
+      #splash h1 { font-size: 2.5rem; }
+      .options-grid { grid-template-columns: 1fr; }
+      .menu-items { grid-template-columns: 1fr; }
+      .question-card { padding: 1.5rem; }
+      .restaurant-body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== SPLASH SCREEN ========== -->
+<div id="splash">
+  <div class="logo-icon">🍽️</div>
+  <h1>Lexi Eats ATX</h1>
+  <p>5 new restaurants every week, just for Lexi</p>
+  <button class="start-btn" onclick="startQuiz()">Take the Taste Quiz</button>
+  <p style="margin-top:1rem;font-size:0.85rem;opacity:0.7;" id="splashReturnMsg"></p>
+</div>
+
+<!-- ========== QUIZ ========== -->
+<div id="quiz">
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <h2>Lexi's Taste Profile Quiz</h2>
+      <p style="color:var(--gray);margin-top:0.3rem;">Answer these questions so we can find the perfect spots</p>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">Question 1 of 12</div>
+    <div id="questionArea"></div>
+    <div class="quiz-nav">
+      <button class="nav-btn back" id="backBtn" onclick="prevQuestion()">Back</button>
+      <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()" disabled>Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LOADING ========== -->
+<div class="loading-screen" id="loading">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Finding the perfect spots...</div>
+  <div class="loading-subtext" id="loadingSubtext">Analyzing Lexi's taste profile</div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="app">
+  <div class="app-header">
+    <div class="header-actions">
+      <button class="header-btn" title="Saved restaurants" onclick="openPanel()">❤️</button>
+      <button class="header-btn" title="Retake quiz" onclick="openRetakeModal()">🔄</button>
+    </div>
+    <h1>🍽️ Lexi Eats ATX</h1>
+    <p>Curated just for Lexi in Austin</p>
+    <div class="week-badge" id="weekBadge">Week 1 - Mar 29, 2026</div>
+  </div>
+
+  <div class="taste-profile">
+    <div class="taste-card">
+      <h3>Lexi's Taste Profile</h3>
+      <div class="taste-tags" id="tasteTags"></div>
+    </div>
+  </div>
+
+  <div class="restaurants-section">
+    <div class="section-title">🔥 This Week's Picks</div>
+    <div id="restaurantList"></div>
+    <div style="text-align:center;margin-top:1.5rem;">
+      <button class="nav-btn next" onclick="refreshWeek()" style="padding:14px 40px;">
+        🎲 Shuffle This Week's Picks
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SAVED PANEL ========== -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+<div class="side-panel" id="sidePanel">
+  <div class="panel-header">
+    <h3>❤️ Saved Spots</h3>
+    <button class="panel-close" onclick="closePanel()">&times;</button>
+  </div>
+  <div id="savedList"></div>
+  <div style="margin-top:2rem;">
+    <div class="panel-header"><h3>✅ Visited</h3></div>
+    <div id="visitedList"></div>
+  </div>
+</div>
+
+<!-- ========== RETAKE MODAL ========== -->
+<div class="modal-overlay" id="retakeModal">
+  <div class="modal">
+    <h3>Retake the Quiz?</h3>
+    <p>This will reset your taste profile and generate new recommendations. Saved and visited restaurants will be kept.</p>
+    <div class="modal-btns">
+      <button class="cancel" onclick="closeRetakeModal()">Cancel</button>
+      <button class="confirm" onclick="retakeQuiz()">Retake Quiz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// QUIZ DATA
+// =====================================================
+const questions = [
+  {
+    id: 'vibe',
+    question: "It's Friday night. What's the vibe?",
+    subtitle: "Pick the one that speaks to you",
+    options: [
+      { emoji: '🕯️', label: 'Date Night', desc: 'Dim lights, great wine, fancy feels', tags: { upscale: 3, romantic: 3, ambiance: 2 } },
+      { emoji: '🎉', label: 'Good Times', desc: 'Loud music, big groups, good energy', tags: { casual: 3, lively: 3, groups: 2 } },
+      { emoji: '🌿', label: 'Chill & Cozy', desc: 'Quiet corner, good book, comfort food', tags: { cozy: 3, quiet: 2, casual: 2 } },
+      { emoji: '🔥', label: 'Adventurous', desc: 'Somewhere new, unique, surprising', tags: { adventurous: 3, unique: 3, trendy: 2 } }
+    ]
+  },
+  {
+    id: 'cuisine',
+    question: "Pick your ride-or-die cuisines",
+    subtitle: "Select all that apply",
+    multi: true,
+    options: [
+      { emoji: '🌮', label: 'Mexican / Tex-Mex', tags: { mexican: 3, texmex: 3 } },
+      { emoji: '🍣', label: 'Japanese / Sushi', tags: { japanese: 3, sushi: 3, asian: 1 } },
+      { emoji: '🍝', label: 'Italian', tags: { italian: 3, pasta: 2 } },
+      { emoji: '🍜', label: 'Thai / Vietnamese', tags: { thai: 3, vietnamese: 3, asian: 2 } },
+      { emoji: '🥘', label: 'Indian', tags: { indian: 3 } },
+      { emoji: '🍔', label: 'American / BBQ', tags: { american: 3, bbq: 3 } },
+      { emoji: '🥗', label: 'Mediterranean', tags: { mediterranean: 3, healthy: 1 } },
+      { emoji: '🌶️', label: 'Korean', tags: { korean: 3, asian: 2 } }
+    ]
+  },
+  {
+    id: 'spice',
+    question: "How does Lexi feel about spice?",
+    subtitle: "Be honest!",
+    options: [
+      { emoji: '🧊', label: 'Mild Please', desc: 'Keep it gentle', tags: { mild: 3, spicy: -2 } },
+      { emoji: '🌡️', label: 'Medium Heat', desc: 'A little kick is nice', tags: { medium_spice: 2 } },
+      { emoji: '🔥', label: 'Spicy Lover', desc: 'Bring on the heat!', tags: { spicy: 3 } },
+      { emoji: '🌋', label: 'Volcanic', desc: 'I want my mouth to cry', tags: { spicy: 5, adventurous: 2 } }
+    ]
+  },
+  {
+    id: 'budget',
+    question: "What's the ideal price range for dinner?",
+    subtitle: "Per person, including drinks",
+    options: [
+      { emoji: '💵', label: 'Budget-Friendly', desc: 'Under $15', tags: { budget: 3, casual: 1 } },
+      { emoji: '💰', label: 'Mid-Range', desc: '$15-30', tags: { midrange: 3 } },
+      { emoji: '💎', label: 'Splurge-Worthy', desc: '$30-60', tags: { upscale: 2, splurge: 3 } },
+      { emoji: '👑', label: 'Special Occasion', desc: '$60+', tags: { finedining: 3, upscale: 3 } }
+    ]
+  },
+  {
+    id: 'dietary',
+    question: "Any dietary preferences?",
+    subtitle: "Select all that apply",
+    multi: true,
+    options: [
+      { emoji: '🥩', label: 'No Restrictions', tags: { omnivore: 2 } },
+      { emoji: '🥬', label: 'Vegetarian-Friendly', tags: { vegetarian: 3, healthy: 1 } },
+      { emoji: '🌱', label: 'Vegan Options', tags: { vegan: 3, healthy: 2 } },
+      { emoji: '🚫', label: 'Gluten-Free', tags: { glutenfree: 3 } }
+    ]
+  },
+  {
+    id: 'mood_food',
+    question: "Pick the comfort food that hits different",
+    subtitle: "One answer only — this is important!",
+    options: [
+      { emoji: '🍕', label: 'Pizza', desc: 'Cheesy, saucy perfection', tags: { italian: 2, casual: 2, comfort: 3 } },
+      { emoji: '🌯', label: 'Tacos', desc: 'Street style, loaded, messy', tags: { mexican: 2, texmex: 2, casual: 2, comfort: 3 } },
+      { emoji: '🍜', label: 'Noodle Soup', desc: 'Warm, cozy, soul-healing', tags: { asian: 2, cozy: 2, comfort: 3 } },
+      { emoji: '🥩', label: 'Steak', desc: 'A perfectly cooked slab', tags: { american: 2, upscale: 1, bbq: 1, comfort: 3 } }
+    ]
+  },
+  {
+    id: 'brunch',
+    question: "What's Lexi's brunch personality?",
+    subtitle: "Saturday morning, what's the move?",
+    options: [
+      { emoji: '🥞', label: 'Classic Brunch', desc: 'Pancakes, eggs, mimosas', tags: { brunch: 3, classic: 2, casual: 1 } },
+      { emoji: '🥑', label: 'Health Queen', desc: 'Acai bowls, avocado toast', tags: { healthy: 3, brunch: 2, trendy: 2 } },
+      { emoji: '🍳', label: 'Breakfast Taco Life', desc: 'This is Austin after all', tags: { texmex: 2, brunch: 3, casual: 2 } },
+      { emoji: '☕', label: 'Just Coffee', desc: 'Not a morning eater', tags: { coffee: 3 } }
+    ]
+  },
+  {
+    id: 'drinks',
+    question: "What's the drink of choice?",
+    subtitle: "A meal isn't complete without...",
+    options: [
+      { emoji: '🍷', label: 'Wine', desc: 'Natural, funky, or classic', tags: { wine: 3, upscale: 1, romantic: 1 } },
+      { emoji: '🍸', label: 'Craft Cocktails', desc: 'Creative, seasonal, beautiful', tags: { cocktails: 3, trendy: 2 } },
+      { emoji: '🍺', label: 'Beer / Cider', desc: 'Keep it casual', tags: { beer: 3, casual: 2 } },
+      { emoji: '🫧', label: 'Non-Alcoholic', desc: 'Mocktails, tea, kombucha', tags: { nonalcoholic: 3, healthy: 1 } }
+    ]
+  },
+  {
+    id: 'social',
+    question: "How does Lexi usually dine?",
+    subtitle: "Who's coming along?",
+    options: [
+      { emoji: '👯', label: 'Girl Squad', desc: 'Brunch, dinner, you name it', tags: { groups: 3, lively: 2, shareable: 2 } },
+      { emoji: '💑', label: 'Date Night', desc: 'Table for two', tags: { romantic: 3, intimate: 3 } },
+      { emoji: '🧘', label: 'Solo Queen', desc: 'Bar seating, solo dining', tags: { solo: 3, bar: 2 } },
+      { emoji: '👨‍👩‍👧‍👦', label: 'Mixed Crew', desc: 'A little bit of everything', tags: { groups: 2, versatile: 3 } }
+    ]
+  },
+  {
+    id: 'dealbreaker',
+    question: "What's an absolute dealbreaker?",
+    subtitle: "Lexi will NOT tolerate...",
+    options: [
+      { emoji: '📸', label: 'Long Wait Times', desc: 'If I can\'t get in, I\'m out', tags: { nowaits: 3, reservations: 2 } },
+      { emoji: '🅿️', label: 'No Parking', desc: 'I\'m not walking 6 blocks', tags: { parking: 3 } },
+      { emoji: '📢', label: 'Too Loud', desc: 'I want to hear my friends', tags: { quiet: 3, lively: -2 } },
+      { emoji: '🤷', label: 'Nothing Phases Me', desc: 'I\'m easy going', tags: { versatile: 3 } }
+    ]
+  },
+  {
+    id: 'neighborhood',
+    question: "Favorite Austin neighborhoods to eat?",
+    subtitle: "Select all that apply",
+    multi: true,
+    options: [
+      { emoji: '🌆', label: 'Downtown / 2nd St', tags: { downtown: 3 } },
+      { emoji: '🎸', label: 'South Congress', tags: { soco: 3, trendy: 1 } },
+      { emoji: '🌳', label: 'East Austin', tags: { east: 3, trendy: 2 } },
+      { emoji: '🏡', label: 'North / Domain', tags: { north: 3 } },
+      { emoji: '🛍️', label: 'South Lamar', tags: { slamar: 3 } },
+      { emoji: '🌊', label: 'Rainey Street', tags: { rainey: 3, lively: 1 } }
+    ]
+  },
+  {
+    id: 'wildcard',
+    question: "Last one! What would make Lexi the happiest?",
+    subtitle: "The thing that would seal the deal",
+    options: [
+      { emoji: '🌮', label: 'Best Tacos in Austin', desc: 'Legendary, authentic, life-changing', tags: { mexican: 3, texmex: 2, comfort: 2 } },
+      { emoji: '📱', label: 'Instagram-Worthy', desc: 'The aesthetic is everything', tags: { trendy: 3, instagrammable: 3 } },
+      { emoji: '🤫', label: 'Hidden Gem', desc: 'Somewhere nobody knows about', tags: { unique: 3, adventurous: 2, hiddengem: 3 } },
+      { emoji: '🧑‍🍳', label: 'Chef\'s Table', desc: 'Watch the magic happen', tags: { upscale: 2, unique: 2, experience: 3 } }
+    ]
+  }
+];
+
+// =====================================================
+// AUSTIN RESTAURANT DATABASE
+// =====================================================
+const restaurantDB = [
+  {
+    name: "Suerte",
+    cuisine: "Mexican",
+    neighborhood: "East Austin",
+    price: "$$$",
+    rating: 4.7,
+    reviews: 2340,
+    image: "linear-gradient(135deg, #E8725A 0%, #D4A574 100%)",
+    desc: "Masa-focused East Austin gem blending traditional Mexican techniques with local Texas ingredients. The suerte tortillas are handmade from heirloom corn and the mole is legendary.",
+    highlights: ["Handmade Tortillas", "Wood-Fired", "Seasonal Menu", "Award-Winning"],
+    menu: [
+      { name: "Suerte Tortillas", price: "$12" },
+      { name: "Duck Carnitas", price: "$28" },
+      { name: "Bone Marrow Tostada", price: "$16" },
+      { name: "Mole Negro", price: "$32" }
+    ],
+    tags: { mexican: 5, unique: 4, upscale: 3, trendy: 4, east: 5, instagrammable: 3, adventurous: 3, splurge: 2, cocktails: 2, romantic: 2, hiddengem: 2, experience: 3 },
+    reviewQuote: "One of the best meals I've had in Austin. The tortillas alone are worth the trip.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Uchi",
+    cuisine: "Japanese",
+    neighborhood: "South Lamar",
+    price: "$$$$",
+    rating: 4.8,
+    reviews: 4100,
+    image: "linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)",
+    desc: "James Beard Award-winning Japanese farmhouse dining from Chef Tyson Cole. Inventive omakase-style dishes featuring the freshest fish and unexpected flavor combinations.",
+    highlights: ["James Beard Winner", "Omakase", "Sake Bar", "Award-Winning Chef"],
+    menu: [
+      { name: "Maguro Sashimi", price: "$21" },
+      { name: "Hama Chili", price: "$16" },
+      { name: "Wagyu Beef Sashimi", price: "$24" },
+      { name: "Chef's Tasting", price: "$95" }
+    ],
+    tags: { japanese: 5, sushi: 5, upscale: 5, finedining: 4, splurge: 5, romantic: 4, slamar: 5, cocktails: 3, wine: 3, experience: 5, unique: 3, instagrammable: 3, intimate: 3 },
+    reviewQuote: "Absolutely transcendent sushi experience. Worth every penny.",
+    source: "Google Reviews 4.8 | Yelp 4.5"
+  },
+  {
+    name: "Veracruz All Natural",
+    cuisine: "Mexican / Breakfast Tacos",
+    neighborhood: "East Austin",
+    price: "$",
+    rating: 4.6,
+    reviews: 3200,
+    image: "linear-gradient(135deg, #F39C12 0%, #E74C3C 100%)",
+    desc: "Austin's most beloved breakfast taco truck turned restaurant. The migas taco has reached legendary status and the fresh juices are unbeatable.",
+    highlights: ["Iconic Migas Taco", "Food Truck Origin", "Fresh Juices", "Cash-Friendly"],
+    menu: [
+      { name: "Migas Taco", price: "$4" },
+      { name: "Green Salsa Taco", price: "$3.50" },
+      { name: "Fresh Watermelon Juice", price: "$5" },
+      { name: "Quesadilla", price: "$7" }
+    ],
+    tags: { mexican: 5, texmex: 5, budget: 5, casual: 5, brunch: 5, east: 5, comfort: 5, solo: 3, groups: 3, parking: 2, versatile: 3 },
+    reviewQuote: "The migas taco is the best breakfast taco in Austin. Period.",
+    source: "Google Reviews 4.6 | Yelp 4.5"
+  },
+  {
+    name: "Emmer & Rye",
+    cuisine: "New American",
+    neighborhood: "Rainey Street",
+    price: "$$$",
+    rating: 4.6,
+    reviews: 1890,
+    image: "linear-gradient(135deg, #8E7CC3 0%, #C0A0E0 100%)",
+    desc: "Inventive small plates and dim sum-style carts with locally sourced ingredients. The rotating cart service brings unexpected dishes to your table, making every visit unique.",
+    highlights: ["Dim Sum Cart", "Farm-to-Table", "Craft Cocktails", "Rotating Menu"],
+    menu: [
+      { name: "Daily Cart Items", price: "$8-14" },
+      { name: "House Pasta", price: "$22" },
+      { name: "Grilled Quail", price: "$19" },
+      { name: "Seasonal Dessert", price: "$12" }
+    ],
+    tags: { american: 3, unique: 5, trendy: 4, rainey: 5, cocktails: 5, adventurous: 5, upscale: 3, romantic: 3, splurge: 2, instagrammable: 4, experience: 5, shareable: 4, wine: 3 },
+    reviewQuote: "The dim sum cart concept is genius. You never know what's coming next.",
+    source: "Google Reviews 4.6 | Yelp 4.5"
+  },
+  {
+    name: "Franklin Barbecue",
+    cuisine: "BBQ",
+    neighborhood: "East Austin",
+    price: "$$",
+    rating: 4.7,
+    reviews: 8900,
+    image: "linear-gradient(135deg, #8B4513 0%, #D2691E 100%)",
+    desc: "The most famous BBQ joint in America. Aaron Franklin's brisket has been called the best in the world. Yes, the line is long. Yes, it's worth it.",
+    highlights: ["World-Famous Brisket", "James Beard Award", "Worth the Wait", "BYOB"],
+    menu: [
+      { name: "Brisket (per lb)", price: "$30" },
+      { name: "Pulled Pork (per lb)", price: "$24" },
+      { name: "Pork Ribs (per lb)", price: "$26" },
+      { name: "Turkey (per lb)", price: "$22" }
+    ],
+    tags: { bbq: 5, american: 5, east: 5, comfort: 4, casual: 4, midrange: 3, groups: 3, experience: 4, unique: 2, omnivore: 5 },
+    reviewQuote: "I waited 4 hours and I would do it again tomorrow.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Salty Sow",
+    cuisine: "American Gastropub",
+    neighborhood: "East Austin",
+    price: "$$",
+    rating: 4.5,
+    reviews: 1650,
+    image: "linear-gradient(135deg, #2D5016 0%, #7CB342 100%)",
+    desc: "A neighborhood gastropub with a stunning patio, craft cocktails, and elevated comfort food. The deviled eggs are iconic and the burger is one of the best in town.",
+    highlights: ["Gorgeous Patio", "Craft Cocktails", "Iconic Deviled Eggs", "Pet-Friendly"],
+    menu: [
+      { name: "Deviled Eggs", price: "$12" },
+      { name: "Salty Sow Burger", price: "$18" },
+      { name: "Grilled Pork Chop", price: "$28" },
+      { name: "Seasonal Salad", price: "$14" }
+    ],
+    tags: { american: 4, casual: 3, cozy: 4, east: 5, cocktails: 4, midrange: 3, groups: 3, romantic: 2, comfort: 3, beer: 3, versatile: 4, parking: 3, quiet: 2 },
+    reviewQuote: "Best patio in Austin. The deviled eggs are a must-order.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  },
+  {
+    name: "Loro",
+    cuisine: "Asian Smokehouse",
+    neighborhood: "South Lamar",
+    price: "$$",
+    rating: 4.5,
+    reviews: 2800,
+    image: "linear-gradient(135deg, #E67E22 0%, #F1C40F 100%)",
+    desc: "Collaboration between Uchi and Franklin BBQ — Asian flavors meet Texas smoke. Brisket fried rice, smoked turkey with Thai herbs, and creative cocktails on a huge patio.",
+    highlights: ["Uchi x Franklin Collab", "Brisket Fried Rice", "Huge Patio", "Creative Cocktails"],
+    menu: [
+      { name: "Brisket Fried Rice", price: "$15" },
+      { name: "Smoked Salmon Dip", price: "$12" },
+      { name: "Thai Chicken Krapow", price: "$14" },
+      { name: "Coconut Cream Pie", price: "$9" }
+    ],
+    tags: { asian: 4, bbq: 4, thai: 2, japanese: 2, casual: 4, slamar: 5, groups: 4, cocktails: 4, unique: 4, trendy: 4, midrange: 3, shareable: 4, lively: 3, instagrammable: 3, parking: 2, comfort: 3 },
+    reviewQuote: "When Uchi and Franklin have a baby, this is what happens. And it's beautiful.",
+    source: "Google Reviews 4.5 | Yelp 4.5"
+  },
+  {
+    name: "Odd Duck",
+    cuisine: "New American",
+    neighborhood: "South Lamar",
+    price: "$$$",
+    rating: 4.6,
+    reviews: 2100,
+    image: "linear-gradient(135deg, #1ABC9C 0%, #16A085 100%)",
+    desc: "Farm-to-table restaurant where every dish tells a story. Locally sourced, globally inspired small plates perfect for sharing. The menu changes with the seasons.",
+    highlights: ["Farm-to-Table", "Shareable Plates", "Seasonal", "James Beard Nominated"],
+    menu: [
+      { name: "Pig Face", price: "$16" },
+      { name: "Sweet Potato Tamale", price: "$14" },
+      { name: "Wood-Grilled Carrots", price: "$13" },
+      { name: "Dry-Aged Burger", price: "$19" }
+    ],
+    tags: { american: 3, unique: 4, slamar: 5, upscale: 3, splurge: 2, shareable: 5, romantic: 3, adventurous: 4, cocktails: 3, wine: 3, trendy: 3, instagrammable: 3, vegetarian: 2, experience: 3, groups: 3 },
+    reviewQuote: "Every single plate was a masterpiece. Easily a top 3 Austin restaurant.",
+    source: "Google Reviews 4.6 | Yelp 4.5"
+  },
+  {
+    name: "Nixta Taqueria",
+    cuisine: "Mexican / Taqueria",
+    neighborhood: "East Austin",
+    price: "$",
+    rating: 4.7,
+    reviews: 1100,
+    image: "linear-gradient(135deg, #FF6348 0%, #FF9F43 100%)",
+    desc: "James Beard Award-winning taqueria with handmade blue corn tortillas and wildly creative fillings. Tiny, no-frills, and absolutely packed with flavor.",
+    highlights: ["James Beard Winner", "Blue Corn Tortillas", "Handmade Daily", "Counter Service"],
+    menu: [
+      { name: "Duck Confit Taco", price: "$6" },
+      { name: "Beet Taco", price: "$5" },
+      { name: "Turkey Mole Taco", price: "$6" },
+      { name: "Horchata", price: "$4" }
+    ],
+    tags: { mexican: 5, texmex: 3, budget: 4, casual: 5, east: 5, unique: 5, hiddengem: 4, adventurous: 3, vegetarian: 3, comfort: 4, trendy: 3, solo: 3, instagrammable: 2 },
+    reviewQuote: "The blue corn tortillas are life-changing. Best taqueria in the city.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Launderette",
+    cuisine: "New American / Brunch",
+    neighborhood: "East Austin",
+    price: "$$$",
+    rating: 4.5,
+    reviews: 2200,
+    image: "linear-gradient(135deg, #74B9FF 0%, #A29BFE 100%)",
+    desc: "A converted laundromat turned gorgeous neighborhood restaurant. Famous for weekend brunch (get the quiche!) and beautiful pasta dishes. The design alone is worth a visit.",
+    highlights: ["Converted Laundromat", "Famous Brunch", "Beautiful Space", "Great Pasta"],
+    menu: [
+      { name: "Blue Corn Pancakes", price: "$16" },
+      { name: "Quiche of the Day", price: "$15" },
+      { name: "Mafaldine Pasta", price: "$24" },
+      { name: "Green Goddess Salad", price: "$14" }
+    ],
+    tags: { american: 3, brunch: 5, east: 5, trendy: 4, instagrammable: 5, upscale: 2, groups: 3, romantic: 3, cocktails: 3, pasta: 3, italian: 2, healthy: 2, vegetarian: 2, splurge: 2, classic: 2 },
+    reviewQuote: "The most beautiful restaurant in East Austin. Brunch is a religious experience.",
+    source: "Google Reviews 4.5 | Yelp 4.5"
+  },
+  {
+    name: "Thai Kun",
+    cuisine: "Thai Street Food",
+    neighborhood: "North Austin",
+    price: "$$",
+    rating: 4.4,
+    reviews: 920,
+    image: "linear-gradient(135deg, #00B894 0%, #00CEC9 100%)",
+    desc: "Bold, authentic Thai street food with serious spice. The khao soi and pad kra pao are the real deal. Not your average Thai restaurant — this is the spicy stuff.",
+    highlights: ["Authentic Thai", "Serious Spice", "Street Food Style", "Bold Flavors"],
+    menu: [
+      { name: "Khao Soi", price: "$16" },
+      { name: "Pad Kra Pao", price: "$14" },
+      { name: "Crying Tiger", price: "$18" },
+      { name: "Thai Tea", price: "$5" }
+    ],
+    tags: { thai: 5, asian: 4, spicy: 5, casual: 3, north: 5, adventurous: 3, unique: 2, midrange: 3, comfort: 3, medium_spice: 2 },
+    reviewQuote: "Finally, real Thai food in Austin. Don't ask for mild — embrace the heat.",
+    source: "Google Reviews 4.4 | Yelp 4.0"
+  },
+  {
+    name: "Dai Due",
+    cuisine: "Texas Heritage",
+    neighborhood: "East Austin",
+    price: "$$$",
+    rating: 4.6,
+    reviews: 1450,
+    image: "linear-gradient(135deg, #6C5B7B 0%, #C06C84 100%)",
+    desc: "Texas hunting and gathering meets fine dining. Everything is locally hunted, fished, or foraged. Wild boar, venison, and Gulf fish prepared with reverence for the land.",
+    highlights: ["Hunt to Table", "Locally Sourced", "Butcher Counter", "Texas Heritage"],
+    menu: [
+      { name: "Wild Boar Sausage", price: "$14" },
+      { name: "Venison Tartare", price: "$18" },
+      { name: "Gulf Snapper", price: "$32" },
+      { name: "Biscuits & Gravy", price: "$13" }
+    ],
+    tags: { american: 4, upscale: 3, east: 5, unique: 5, adventurous: 5, experience: 4, hiddengem: 3, omnivore: 5, brunch: 3, splurge: 2, quiet: 2, intimate: 2, wine: 2 },
+    reviewQuote: "This is Texas food at its absolute finest. Deeply connected to the land.",
+    source: "Google Reviews 4.6 | Yelp 4.5"
+  },
+  {
+    name: "Ramen Tatsu-Ya",
+    cuisine: "Japanese Ramen",
+    neighborhood: "North Austin",
+    price: "$$",
+    rating: 4.6,
+    reviews: 3800,
+    image: "linear-gradient(135deg, #2C3E50 0%, #BDC3C7 100%)",
+    desc: "Austin's ramen obsession starts here. Rich, complex broths simmered for 60+ hours, handmade noodles, and bold flavors. The OG location still has the best vibes.",
+    highlights: ["60-Hour Broth", "Handmade Noodles", "Cult Following", "Late Night"],
+    menu: [
+      { name: "Original Tonkotsu", price: "$15" },
+      { name: "Underbelly Ramen", price: "$16" },
+      { name: "Curry Ramen", price: "$16" },
+      { name: "Pork Buns", price: "$8" }
+    ],
+    tags: { japanese: 5, asian: 4, comfort: 5, cozy: 3, north: 5, casual: 3, midrange: 3, solo: 4, groups: 2, spicy: 2, medium_spice: 2 },
+    reviewQuote: "Best ramen in Texas. The broth has layers of flavor I didn't know existed.",
+    source: "Google Reviews 4.6 | Yelp 4.5"
+  },
+  {
+    name: "Lenoir",
+    cuisine: "French-Inspired",
+    neighborhood: "South Congress",
+    price: "$$$$",
+    rating: 4.7,
+    reviews: 980,
+    image: "linear-gradient(135deg, #2C3E50 0%, #8E44AD 100%)",
+    desc: "Intimate wine garden serving \"hot weather food\" — French technique with Southern ingredients. The courtyard is pure magic on a warm evening. One of Austin's most romantic spots.",
+    highlights: ["Wine Garden", "Hot Weather Food", "Romantic Courtyard", "Natural Wine"],
+    menu: [
+      { name: "3-Course Prix Fixe", price: "$65" },
+      { name: "5-Course Tasting", price: "$90" },
+      { name: "Wine Pairing", price: "$45" },
+      { name: "Seasonal Amuse", price: "included" }
+    ],
+    tags: { upscale: 5, finedining: 5, romantic: 5, intimate: 5, soco: 5, wine: 5, unique: 4, experience: 5, splurge: 5, quiet: 3, hiddengem: 3, vegetarian: 2, healthy: 2 },
+    reviewQuote: "The most romantic dinner I've ever had. Pure culinary poetry.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Via 313",
+    cuisine: "Detroit-Style Pizza",
+    neighborhood: "Multiple Locations",
+    price: "$$",
+    rating: 4.5,
+    reviews: 5200,
+    image: "linear-gradient(135deg, #E74C3C 0%, #F39C12 100%)",
+    desc: "Detroit-style pizza that put Austin on the pizza map. Thick, crispy, caramelized cheese edges with creative toppings. The Cadillac is the move.",
+    highlights: ["Detroit-Style", "Caramelized Cheese Crust", "Creative Toppings", "Late Night"],
+    menu: [
+      { name: "The Cadillac", price: "$15" },
+      { name: "Detroiter", price: "$14" },
+      { name: "The Herbivore", price: "$14" },
+      { name: "Marinara Sticks", price: "$8" }
+    ],
+    tags: { italian: 3, casual: 5, comfort: 5, midrange: 3, groups: 4, beer: 3, lively: 3, versatile: 3, vegetarian: 2, shareable: 3, east: 2, slamar: 2 },
+    reviewQuote: "The best pizza in Austin, possibly Texas. That cheese crust is addictive.",
+    source: "Google Reviews 4.5 | Yelp 4.5"
+  },
+  {
+    name: "Aba",
+    cuisine: "Mediterranean",
+    neighborhood: "Downtown",
+    price: "$$$",
+    rating: 4.5,
+    reviews: 1600,
+    image: "linear-gradient(135deg, #3498DB 0%, #2ECC71 100%)",
+    desc: "Stunning rooftop Mediterranean restaurant with panoramic views of downtown Austin. Mezze, grilled meats, and gorgeous cocktails in one of the most beautiful settings in the city.",
+    highlights: ["Rooftop Views", "Mediterranean Mezze", "Cocktail Program", "Beautiful Design"],
+    menu: [
+      { name: "Whipped Feta Dip", price: "$14" },
+      { name: "Short Rib Hummus", price: "$16" },
+      { name: "Grilled Branzino", price: "$34" },
+      { name: "Crispy Chicken", price: "$28" }
+    ],
+    tags: { mediterranean: 5, downtown: 5, upscale: 3, instagrammable: 5, cocktails: 4, romantic: 3, groups: 3, shareable: 4, splurge: 2, trendy: 4, healthy: 2, vegetarian: 2, wine: 3 },
+    reviewQuote: "The rooftop views are incredible. The whipped feta alone is worth the visit.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  },
+  {
+    name: "Matt's El Rancho",
+    cuisine: "Tex-Mex",
+    neighborhood: "South Lamar",
+    price: "$$",
+    rating: 4.4,
+    reviews: 6100,
+    image: "linear-gradient(135deg, #27AE60 0%, #F39C12 100%)",
+    desc: "Austin Tex-Mex institution since 1952. The Bob Armstrong dip is legendary and the interior cheese enchiladas are the gold standard. A piece of Austin history.",
+    highlights: ["Since 1952", "Bob Armstrong Dip", "Austin Institution", "Family-Friendly"],
+    menu: [
+      { name: "Bob Armstrong Dip", price: "$11" },
+      { name: "Interior Enchiladas", price: "$14" },
+      { name: "Chile Relleno", price: "$16" },
+      { name: "Frozen Margarita", price: "$10" }
+    ],
+    tags: { texmex: 5, mexican: 4, casual: 4, slamar: 5, comfort: 5, classic: 4, groups: 4, midrange: 3, versatile: 4, beer: 2, parking: 3 },
+    reviewQuote: "This is the real Austin. Been coming for 20 years and it never disappoints.",
+    source: "Google Reviews 4.4 | Yelp 4.0"
+  },
+  {
+    name: "Sap's Fine Thai",
+    cuisine: "Thai",
+    neighborhood: "North Austin",
+    price: "$$",
+    rating: 4.5,
+    reviews: 1050,
+    image: "linear-gradient(135deg, #8E44AD 0%, #E74C3C 100%)",
+    desc: "Elevated Thai cuisine that balances authenticity with refinement. Beautiful plating, complex curries, and a serene atmosphere. The green curry is perfection.",
+    highlights: ["Elevated Thai", "Beautiful Plating", "Serene Space", "Complex Curries"],
+    menu: [
+      { name: "Green Curry", price: "$16" },
+      { name: "Pad Thai", price: "$15" },
+      { name: "Massaman Curry", price: "$17" },
+      { name: "Mango Sticky Rice", price: "$9" }
+    ],
+    tags: { thai: 5, asian: 4, north: 5, midrange: 3, romantic: 2, quiet: 3, medium_spice: 3, spicy: 2, healthy: 2, vegetarian: 2, cozy: 3 },
+    reviewQuote: "Best Thai in Austin. The green curry is perfectly balanced.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  },
+  {
+    name: "Valentina's Tex Mex BBQ",
+    cuisine: "Tex-Mex BBQ Fusion",
+    neighborhood: "South Austin",
+    price: "$$",
+    rating: 4.7,
+    reviews: 3400,
+    image: "linear-gradient(135deg, #D35400 0%, #E74C3C 100%)",
+    desc: "Where BBQ meets Tex-Mex in the best possible way. Brisket tacos, smoked pulled pork quesadillas, and breakfast tacos that make grown adults weep with joy.",
+    highlights: ["BBQ + Tex-Mex Fusion", "Famous Breakfast Tacos", "Smoked Meats", "Food Truck Vibes"],
+    menu: [
+      { name: "The Real Deal Holyfield", price: "$6" },
+      { name: "Brisket Taco", price: "$6" },
+      { name: "Smoked Pork Quesadilla", price: "$12" },
+      { name: "Loaded Brisket Fries", price: "$14" }
+    ],
+    tags: { bbq: 5, texmex: 5, mexican: 3, casual: 5, comfort: 5, budget: 2, midrange: 3, brunch: 4, groups: 3, unique: 3, solo: 2, omnivore: 4, lively: 2 },
+    reviewQuote: "The brisket breakfast taco changed my understanding of what food can be.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Uchiko",
+    cuisine: "Japanese Farmhouse",
+    neighborhood: "North Austin",
+    price: "$$$$",
+    rating: 4.7,
+    reviews: 2600,
+    image: "linear-gradient(135deg, #1A1A2E 0%, #16213E 100%)",
+    desc: "Uchi's equally stunning sibling focuses on Japanese farmhouse cuisine. The cold service and yakimono (grilled) dishes are extraordinary. More space for walk-ins than Uchi.",
+    highlights: ["Japanese Farmhouse", "Yakimono Grill", "Sake Collection", "Sister to Uchi"],
+    menu: [
+      { name: "Jar Jar Duck", price: "$18" },
+      { name: "P-38 Tuna", price: "$17" },
+      { name: "Grilled Wagyu", price: "$42" },
+      { name: "Tasting Menu", price: "$85" }
+    ],
+    tags: { japanese: 5, sushi: 4, upscale: 5, finedining: 4, north: 5, splurge: 5, romantic: 4, intimate: 3, cocktails: 3, wine: 3, experience: 4, unique: 3, quiet: 2 },
+    reviewQuote: "Arguably better than Uchi. The grilled dishes here are out of this world.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Counter Cafe",
+    cuisine: "American Breakfast",
+    neighborhood: "East Austin",
+    price: "$",
+    rating: 4.5,
+    reviews: 980,
+    image: "linear-gradient(135deg, #F9CA24 0%, #F0932B 100%)",
+    desc: "No-frills diner known for the best pancakes in Austin. Massive portions, friendly staff, and the kind of breakfast that makes you cancel your morning plans.",
+    highlights: ["Best Pancakes in ATX", "Classic Diner", "Huge Portions", "Cash Only"],
+    menu: [
+      { name: "Blueberry Pancakes", price: "$10" },
+      { name: "Migas Plate", price: "$12" },
+      { name: "Biscuits & Gravy", price: "$9" },
+      { name: "Breakfast Burger", price: "$13" }
+    ],
+    tags: { american: 4, brunch: 5, casual: 5, budget: 4, east: 5, comfort: 5, classic: 4, cozy: 3, solo: 3, groups: 2 },
+    reviewQuote: "The pancakes are the size of your head and twice as fluffy.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  },
+  {
+    name: "Kemuri Tatsu-ya",
+    cuisine: "Texas-Japanese Smokehouse",
+    neighborhood: "East Austin",
+    price: "$$$",
+    rating: 4.6,
+    reviews: 1700,
+    image: "linear-gradient(135deg, #2C3E50 0%, #E74C3C 100%)",
+    desc: "An izakaya meets Texas smokehouse. Smoked brisket gyoza, BBQ ramen, and Japanese whisky in a moody, dimly-lit space. One of the most creative restaurants in Austin.",
+    highlights: ["Izakaya + Smokehouse", "Smoked Brisket Gyoza", "Japanese Whisky", "Late Night"],
+    menu: [
+      { name: "Smoked Brisket Gyoza", price: "$14" },
+      { name: "BBQ Ramen", price: "$18" },
+      { name: "Yakitori Skewers", price: "$12" },
+      { name: "Whisky Flight", price: "$24" }
+    ],
+    tags: { japanese: 4, bbq: 3, asian: 3, unique: 5, east: 5, adventurous: 5, trendy: 4, cocktails: 4, upscale: 3, splurge: 2, experience: 5, hiddengem: 3, instagrammable: 3, lively: 2 },
+    reviewQuote: "BBQ ramen exists and it's life-changing. Only in Austin.",
+    source: "Google Reviews 4.6 | Yelp 4.5"
+  },
+  {
+    name: "Juiceland",
+    cuisine: "Juice Bar / Health",
+    neighborhood: "Multiple Locations",
+    price: "$",
+    rating: 4.3,
+    reviews: 4200,
+    image: "linear-gradient(135deg, #00B894 0%, #55EFC4 100%)",
+    desc: "Austin's favorite juice bar with smoothies, acai bowls, and cold-pressed juices. The Tigerlily smoothie is a cult classic. Perfect for a healthy start or afternoon pick-me-up.",
+    highlights: ["Cold-Pressed Juice", "Acai Bowls", "Vegan-Friendly", "Smoothie Heaven"],
+    menu: [
+      { name: "Tigerlily Smoothie", price: "$10" },
+      { name: "Acai Bowl", price: "$12" },
+      { name: "Green Juice", price: "$9" },
+      { name: "Avocado Toast", price: "$11" }
+    ],
+    tags: { healthy: 5, vegan: 5, vegetarian: 5, budget: 3, casual: 5, brunch: 3, trendy: 3, solo: 4, nonalcoholic: 5, glutenfree: 3, coffee: 2 },
+    reviewQuote: "The Tigerlily smoothie is basically a meal. So fresh and delicious.",
+    source: "Google Reviews 4.3 | Yelp 4.0"
+  },
+  {
+    name: "Red Ash",
+    cuisine: "Italian",
+    neighborhood: "Downtown",
+    price: "$$$",
+    rating: 4.5,
+    reviews: 1900,
+    image: "linear-gradient(135deg, #C0392B 0%, #8E44AD 100%)",
+    desc: "Wood-fire-focused Italian restaurant in the heart of downtown. Housemade pastas, wood-grilled steaks, and an impressive Italian wine list. The cacio e pepe is divine.",
+    highlights: ["Wood-Fired", "Housemade Pasta", "Italian Wine List", "Downtown Location"],
+    menu: [
+      { name: "Cacio e Pepe", price: "$22" },
+      { name: "Wood-Grilled Branzino", price: "$38" },
+      { name: "Housemade Rigatoni", price: "$24" },
+      { name: "Burrata", price: "$16" }
+    ],
+    tags: { italian: 5, pasta: 5, downtown: 5, upscale: 4, romantic: 4, wine: 5, splurge: 3, intimate: 3, groups: 2, experience: 3, classic: 3 },
+    reviewQuote: "The cacio e pepe alone is worth downtown parking prices.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  },
+  {
+    name: "1618 Asian Fusion",
+    cuisine: "Korean Fusion",
+    neighborhood: "North Austin",
+    price: "$$",
+    rating: 4.5,
+    reviews: 780,
+    image: "linear-gradient(135deg, #E84393 0%, #FD79A8 100%)",
+    desc: "Korean-inspired fusion with creative dishes like Korean fried chicken sandwiches, bibimbap bowls, and kimchi fried rice. Modern, trendy space with great cocktails.",
+    highlights: ["Korean Fusion", "KFC Sandwich", "Trendy Space", "Creative Cocktails"],
+    menu: [
+      { name: "Korean Fried Chicken", price: "$16" },
+      { name: "Bibimbap Bowl", price: "$15" },
+      { name: "Kimchi Fried Rice", price: "$14" },
+      { name: "Bulgogi Tacos", price: "$13" }
+    ],
+    tags: { korean: 5, asian: 4, trendy: 3, north: 5, midrange: 3, casual: 3, cocktails: 3, spicy: 2, medium_spice: 3, groups: 3, comfort: 3, shareable: 3 },
+    reviewQuote: "The Korean fried chicken is crispy, spicy, and absolutely perfect.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  },
+  {
+    name: "Intero",
+    cuisine: "Italian",
+    neighborhood: "East Austin",
+    price: "$$$",
+    rating: 4.7,
+    reviews: 650,
+    image: "linear-gradient(135deg, #2D3436 0%, #636E72 100%)",
+    desc: "Intimate, 40-seat Italian restaurant with a daily-changing menu based on what's fresh. House-milled grains, hand-rolled pastas, and whole animal butchery. A true hidden gem.",
+    highlights: ["Daily-Changing Menu", "40 Seats", "House-Milled Grains", "Whole Animal"],
+    menu: [
+      { name: "Daily Pasta", price: "$22" },
+      { name: "Chef's Antipasti", price: "$16" },
+      { name: "Grilled Fish", price: "$34" },
+      { name: "Seasonal Dessert", price: "$12" }
+    ],
+    tags: { italian: 5, pasta: 5, east: 5, intimate: 5, romantic: 4, hiddengem: 5, unique: 4, upscale: 3, wine: 4, quiet: 3, splurge: 3, experience: 4, adventurous: 2 },
+    reviewQuote: "The most authentic Italian I've had outside of Italy. A true gem.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Eberly",
+    cuisine: "New American",
+    neighborhood: "South Lamar",
+    price: "$$$",
+    rating: 4.4,
+    reviews: 1400,
+    image: "linear-gradient(135deg, #3498DB 0%, #2C3E50 100%)",
+    desc: "Multi-concept space with a main dining room, cocktail bar, and private dining. Beautiful mid-century modern design with seasonal American cuisine and craft cocktails.",
+    highlights: ["Multiple Bars", "Mid-Century Design", "Craft Cocktails", "Private Dining"],
+    menu: [
+      { name: "Roasted Chicken", price: "$28" },
+      { name: "Pan-Seared Snapper", price: "$34" },
+      { name: "Seasonal Risotto", price: "$22" },
+      { name: "Cocktail Flight", price: "$18" }
+    ],
+    tags: { american: 4, upscale: 4, slamar: 5, cocktails: 5, romantic: 4, groups: 3, trendy: 3, instagrammable: 4, wine: 3, splurge: 3, experience: 3, ambiance: 4 },
+    reviewQuote: "The space is gorgeous and the cocktails are next-level.",
+    source: "Google Reviews 4.4 | Yelp 4.0"
+  },
+  {
+    name: "Pho Phong Luu",
+    cuisine: "Vietnamese",
+    neighborhood: "North Austin",
+    price: "$",
+    rating: 4.4,
+    reviews: 1200,
+    image: "linear-gradient(135deg, #F39C12 0%, #E67E22 100%)",
+    desc: "Unpretentious strip-mall Vietnamese spot serving the best pho in Austin. Giant bowls of aromatic broth, fresh herbs, and perfectly cooked noodles. The real deal.",
+    highlights: ["Best Pho in ATX", "Giant Portions", "Family-Run", "Strip Mall Gem"],
+    menu: [
+      { name: "Special Pho", price: "$13" },
+      { name: "Banh Mi", price: "$9" },
+      { name: "Vermicelli Bowl", price: "$13" },
+      { name: "Vietnamese Coffee", price: "$5" }
+    ],
+    tags: { vietnamese: 5, asian: 4, north: 5, budget: 4, casual: 5, comfort: 5, cozy: 2, solo: 4, hiddengem: 3, medium_spice: 2, mild: 2 },
+    reviewQuote: "Strip mall exterior, five-star pho inside. This is the one.",
+    source: "Google Reviews 4.4 | Yelp 4.0"
+  },
+  {
+    name: "Hestia",
+    cuisine: "Live-Fire Fine Dining",
+    neighborhood: "Downtown",
+    price: "$$$$",
+    rating: 4.7,
+    reviews: 890,
+    image: "linear-gradient(135deg, #E74C3C 0%, #2C3E50 100%)",
+    desc: "Open-hearth live-fire cooking at its finest. Every dish touches flame. Dramatic, elemental, and utterly delicious. The bread course and desserts are legendary.",
+    highlights: ["Live-Fire Cooking", "Open Hearth", "Bread Course", "Dramatic Space"],
+    menu: [
+      { name: "Bread Service", price: "$12" },
+      { name: "Ember-Roasted Carrots", price: "$16" },
+      { name: "Wood-Fired Ribeye", price: "$52" },
+      { name: "Smoked Chocolate Cake", price: "$14" }
+    ],
+    tags: { american: 3, finedining: 5, upscale: 5, downtown: 5, experience: 5, unique: 5, romantic: 4, splurge: 5, wine: 4, cocktails: 3, instagrammable: 4, intimate: 3, adventurous: 3 },
+    reviewQuote: "Every single element is touched by fire. A truly unforgettable experience.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Chi'Lantro",
+    cuisine: "Korean-Mexican Fusion",
+    neighborhood: "Multiple Locations",
+    price: "$",
+    rating: 4.3,
+    reviews: 2100,
+    image: "linear-gradient(135deg, #6C5CE7 0%, #FD79A8 100%)",
+    desc: "Korean-Mexican mash-up that started as a food truck. The kimchi fries are legendary and the bulgogi burrito is a thing of beauty. Fast-casual perfection.",
+    highlights: ["Korean-Mexican Fusion", "Famous Kimchi Fries", "Fast-Casual", "Food Truck Origins"],
+    menu: [
+      { name: "OG Kimchi Fries", price: "$10" },
+      { name: "Bulgogi Burrito", price: "$11" },
+      { name: "Korean Bowl", price: "$12" },
+      { name: "Double Crunch Tacos", price: "$10" }
+    ],
+    tags: { korean: 4, mexican: 3, texmex: 2, casual: 5, budget: 4, groups: 3, comfort: 4, lively: 2, trendy: 2, unique: 3, shareable: 3, spicy: 2 },
+    reviewQuote: "The kimchi fries are life-changing. Korean-Mexican fusion at its best.",
+    source: "Google Reviews 4.3 | Yelp 4.0"
+  },
+  {
+    name: "Barley Swine",
+    cuisine: "Tasting Menu",
+    neighborhood: "North Austin",
+    price: "$$$$",
+    rating: 4.7,
+    reviews: 740,
+    image: "linear-gradient(135deg, #2C3E50 0%, #3498DB 100%)",
+    desc: "Multi-course tasting menus featuring hyper-local ingredients. Chef Bryce Gilmore creates edible art that changes with every harvest. Reserve well in advance.",
+    highlights: ["Tasting Menu Only", "Hyper-Local", "James Beard Semifinalist", "Reservation Required"],
+    menu: [
+      { name: "5-Course Tasting", price: "$85" },
+      { name: "8-Course Tasting", price: "$120" },
+      { name: "Wine Pairing", price: "$65" },
+      { name: "Non-Alc Pairing", price: "$40" }
+    ],
+    tags: { american: 3, finedining: 5, upscale: 5, north: 5, experience: 5, unique: 5, splurge: 5, romantic: 3, intimate: 4, wine: 4, adventurous: 4, hiddengem: 3, quiet: 3, reservations: 3, nonalcoholic: 2 },
+    reviewQuote: "Every course was a revelation. The best fine dining in Austin.",
+    source: "Google Reviews 4.7 | Yelp 4.5"
+  },
+  {
+    name: "Tumble 22",
+    cuisine: "Nashville Hot Chicken",
+    neighborhood: "Multiple Locations",
+    price: "$",
+    rating: 4.4,
+    reviews: 2400,
+    image: "linear-gradient(135deg, #E74C3C 0%, #F39C12 100%)",
+    desc: "Nashville hot chicken done right in Austin. Choose your spice level from Mild to Cluck It and pair with classic Southern sides. The coleslaw and mac & cheese are perfect.",
+    highlights: ["Nashville Hot Chicken", "Custom Spice Levels", "Southern Sides", "Fast-Casual"],
+    menu: [
+      { name: "Hot Chicken Sandwich", price: "$11" },
+      { name: "Chicken Tenders (3pc)", price: "$10" },
+      { name: "Mac & Cheese", price: "$5" },
+      { name: "Banana Pudding", price: "$5" }
+    ],
+    tags: { american: 4, casual: 5, budget: 4, spicy: 4, medium_spice: 3, comfort: 5, groups: 3, solo: 3, lively: 2, omnivore: 3 },
+    reviewQuote: "The Cluck It level is no joke. Best hot chicken outside Nashville.",
+    source: "Google Reviews 4.4 | Yelp 4.0"
+  },
+  {
+    name: "Bouldin Creek Cafe",
+    cuisine: "Vegetarian",
+    neighborhood: "South Congress",
+    price: "$",
+    rating: 4.4,
+    reviews: 1800,
+    image: "linear-gradient(135deg, #00B894 0%, #6C5CE7 100%)",
+    desc: "Austin's beloved vegetarian cafe with funky vibes and creative meat-free dishes. The tofu scramble is legendary and the patio is a South Austin institution.",
+    highlights: ["All Vegetarian", "Funky Patio", "Austin Institution", "Brunch Spot"],
+    menu: [
+      { name: "Tofu Scramble", price: "$12" },
+      { name: "Hippie Bowl", price: "$13" },
+      { name: "Tempeh Reuben", price: "$13" },
+      { name: "Chai Latte", price: "$5" }
+    ],
+    tags: { vegetarian: 5, vegan: 4, healthy: 3, casual: 5, budget: 4, soco: 5, brunch: 4, cozy: 4, solo: 3, coffee: 3, nonalcoholic: 2, hiddengem: 2 },
+    reviewQuote: "Even meat-eaters love this place. The tofu scramble is unreal.",
+    source: "Google Reviews 4.4 | Yelp 4.0"
+  },
+  {
+    name: "L'Oca d'Oro",
+    cuisine: "Italian",
+    neighborhood: "East Austin",
+    price: "$$$",
+    rating: 4.5,
+    reviews: 620,
+    image: "linear-gradient(135deg, #F9CA24 0%, #EE5A24 100%)",
+    desc: "Rustic Italian with an emphasis on whole grains and seasonal produce. The bread program is exceptional and the hand-rolled pastas are made with heritage grains.",
+    highlights: ["Heritage Grains", "Bread Program", "Seasonal Italian", "Wine List"],
+    menu: [
+      { name: "Focaccia Board", price: "$12" },
+      { name: "Heritage Grain Pasta", price: "$22" },
+      { name: "Wood-Grilled Fish", price: "$30" },
+      { name: "Panna Cotta", price: "$10" }
+    ],
+    tags: { italian: 5, pasta: 5, east: 5, upscale: 3, romantic: 3, wine: 4, vegetarian: 3, healthy: 2, hiddengem: 4, quiet: 3, intimate: 3, splurge: 2, experience: 3 },
+    reviewQuote: "The bread alone is a religious experience. Beautiful, honest Italian food.",
+    source: "Google Reviews 4.5 | Yelp 4.5"
+  },
+  {
+    name: "Hai Street Kitchen",
+    cuisine: "Vietnamese / Asian",
+    neighborhood: "Downtown",
+    price: "$",
+    rating: 4.2,
+    reviews: 550,
+    image: "linear-gradient(135deg, #FDCB6E 0%, #E17055 100%)",
+    desc: "Quick, fresh Vietnamese-inspired bowls and banh mi in the heart of downtown. Perfect for a fast, flavorful, healthy lunch that doesn't break the bank.",
+    highlights: ["Quick Service", "Fresh Bowls", "Downtown Lunch Spot", "Healthy Options"],
+    menu: [
+      { name: "Grilled Chicken Bowl", price: "$12" },
+      { name: "Lemongrass Tofu Bowl", price: "$11" },
+      { name: "Banh Mi", price: "$10" },
+      { name: "Vietnamese Coffee", price: "$5" }
+    ],
+    tags: { vietnamese: 4, asian: 3, downtown: 5, budget: 4, casual: 5, healthy: 4, solo: 4, vegetarian: 2, vegan: 2 },
+    reviewQuote: "Fast, fresh, and flavorful. The perfect downtown lunch.",
+    source: "Google Reviews 4.2 | Yelp 4.0"
+  },
+  {
+    name: "Olamaie",
+    cuisine: "Southern Fine Dining",
+    neighborhood: "Downtown",
+    price: "$$$$",
+    rating: 4.8,
+    reviews: 1200,
+    image: "linear-gradient(135deg, #2C3E50 0%, #E8D5B7 100%)",
+    desc: "Refined Southern cuisine in a beautiful historic bungalow. The biscuits are famous across the country. James Beard-nominated for years running. A truly special experience.",
+    highlights: ["Famous Biscuits", "Historic Bungalow", "James Beard Nominated", "Southern Elegance"],
+    menu: [
+      { name: "Buttermilk Biscuits", price: "$10" },
+      { name: "Gulf Shrimp & Grits", price: "$28" },
+      { name: "Honey Butter Quail", price: "$32" },
+      { name: "Brown Butter Cake", price: "$14" }
+    ],
+    tags: { american: 4, finedining: 5, upscale: 5, downtown: 5, romantic: 5, intimate: 4, experience: 5, unique: 3, splurge: 5, wine: 4, quiet: 3, comfort: 3, classic: 3 },
+    reviewQuote: "The biscuits changed my life. No exaggeration. This is Southern dining at its peak.",
+    source: "Google Reviews 4.8 | Yelp 4.5"
+  },
+  {
+    name: "Peached Tortilla",
+    cuisine: "Asian-Southern Fusion",
+    neighborhood: "Multiple Locations",
+    price: "$$",
+    rating: 4.3,
+    reviews: 1600,
+    image: "linear-gradient(135deg, #F0932B 0%, #EB4D4B 100%)",
+    desc: "Asian-Southern fusion that sounds wild but works beautifully. Bao buns meet fried chicken, and Japanese curry meets Texas brisket. Creative cocktails to match.",
+    highlights: ["Asian-Southern Fusion", "Creative Bao Buns", "Craft Cocktails", "Brunch"],
+    menu: [
+      { name: "Fried Chicken Bao", price: "$14" },
+      { name: "Brisket Curry Rice", price: "$16" },
+      { name: "Coconut Waffles", price: "$14" },
+      { name: "Peached Punch", price: "$12" }
+    ],
+    tags: { asian: 3, american: 3, unique: 4, casual: 3, midrange: 3, cocktails: 3, brunch: 3, groups: 3, trendy: 2, shareable: 3, comfort: 3, adventurous: 3 },
+    reviewQuote: "Asian-Southern shouldn't work this well but it absolutely does.",
+    source: "Google Reviews 4.3 | Yelp 4.0"
+  },
+  {
+    name: "Arlo Grey",
+    cuisine: "New American",
+    neighborhood: "Rainey Street",
+    price: "$$$",
+    rating: 4.5,
+    reviews: 1100,
+    image: "linear-gradient(135deg, #74B9FF 0%, #55EFC4 100%)",
+    desc: "Top Chef winner Kristen Kish's lakeside restaurant at the LINE Hotel. Stunning views of Lady Bird Lake, seasonal American dishes, and one of the best patios in Austin.",
+    highlights: ["Top Chef Winner", "Lakeside Views", "LINE Hotel", "Stunning Patio"],
+    menu: [
+      { name: "Roasted Bone Marrow", price: "$18" },
+      { name: "House Pasta", price: "$24" },
+      { name: "Grilled Snapper", price: "$36" },
+      { name: "Seasonal Tart", price: "$12" }
+    ],
+    tags: { american: 4, upscale: 4, rainey: 5, instagrammable: 5, romantic: 4, cocktails: 4, trendy: 4, experience: 4, splurge: 3, wine: 3, groups: 3, brunch: 3, pasta: 2 },
+    reviewQuote: "The lakeside views paired with Kristen Kish's cooking is pure magic.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  },
+  {
+    name: "Clay Pit",
+    cuisine: "Indian",
+    neighborhood: "Downtown",
+    price: "$$",
+    rating: 4.4,
+    reviews: 2800,
+    image: "linear-gradient(135deg, #E67E22 0%, #D35400 100%)",
+    desc: "Austin's premier Indian restaurant in a beautiful historic building downtown. Traditional dishes with a modern twist, excellent lunch buffet, and a gorgeous bar.",
+    highlights: ["Historic Building", "Lunch Buffet", "Modern Indian", "Full Bar"],
+    menu: [
+      { name: "Butter Chicken", price: "$18" },
+      { name: "Lamb Biryani", price: "$20" },
+      { name: "Paneer Tikka", price: "$16" },
+      { name: "Mango Lassi", price: "$6" }
+    ],
+    tags: { indian: 5, downtown: 5, midrange: 3, groups: 3, romantic: 2, cocktails: 2, spicy: 3, medium_spice: 3, vegetarian: 4, vegan: 2, versatile: 3, parking: 2, classic: 2 },
+    reviewQuote: "Best Indian food in Austin. The butter chicken is absolutely perfect.",
+    source: "Google Reviews 4.4 | Yelp 4.0"
+  },
+  {
+    name: "Salt & Time",
+    cuisine: "Butcher Shop & Italian",
+    neighborhood: "East Austin",
+    price: "$$",
+    rating: 4.5,
+    reviews: 870,
+    image: "linear-gradient(135deg, #C0392B 0%, #7F8C8D 100%)",
+    desc: "Part butcher shop, part Italian restaurant. Housemade salumi, fresh pasta, and a killer happy hour. The spicy salami pizza and charcuterie boards are outstanding.",
+    highlights: ["Butcher Shop", "Housemade Salumi", "Happy Hour", "Charcuterie"],
+    menu: [
+      { name: "Charcuterie Board", price: "$22" },
+      { name: "Spicy Salami Pizza", price: "$16" },
+      { name: "Fresh Pasta", price: "$18" },
+      { name: "Craft Beer Flight", price: "$12" }
+    ],
+    tags: { italian: 4, american: 2, east: 5, casual: 3, midrange: 3, beer: 4, wine: 3, shareable: 4, groups: 3, omnivore: 4, hiddengem: 3, bar: 3, comfort: 2, unique: 3 },
+    reviewQuote: "A butcher shop that also serves incredible pasta? Sign me up forever.",
+    source: "Google Reviews 4.5 | Yelp 4.0"
+  }
+];
+
+
+// =====================================================
+// QUIZ ENGINE
+// =====================================================
+let currentQuestion = 0;
+let answers = {};
+
+function startQuiz() {
+  const profile = loadProfile();
+  if (profile) {
+    document.getElementById('splash').classList.add('hidden');
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      renderApp(profile);
+    }, 600);
+    return;
+  }
+  document.getElementById('splash').classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    renderQuestion();
+  }, 600);
+}
+
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  const area = document.getElementById('questionArea');
+  const progress = ((currentQuestion) / questions.length) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+  document.getElementById('backBtn').style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? 'See My Results ✨' : 'Next';
+
+  const prevAnswers = answers[q.id] || (q.multi ? [] : null);
+
+  let html = `<div class="question-card">
+    <h3>${q.question}</h3>
+    <p class="subtitle">${q.subtitle}</p>`;
+
+  if (q.multi) {
+    html += `<div class="multi-hint">✌️ Select all that apply</div>`;
+  }
+
+  html += `<div class="options-grid">`;
+  q.options.forEach((opt, i) => {
+    const isSelected = q.multi
+      ? (prevAnswers && prevAnswers.includes(i))
+      : prevAnswers === i;
+    html += `<button class="option-btn ${isSelected ? 'selected' : ''}" onclick="selectOption(${i}, ${!!q.multi})">
+      <span class="option-emoji">${opt.emoji}</span>
+      <span class="option-label">${opt.label}</span>
+      ${opt.desc ? `<span class="option-desc">${opt.desc}</span>` : ''}
+    </button>`;
+  });
+  html += `</div></div>`;
+  area.innerHTML = html;
+  updateNextBtn();
+}
+
+function selectOption(index, multi) {
+  const q = questions[currentQuestion];
+  if (multi) {
+    if (!answers[q.id]) answers[q.id] = [];
+    const idx = answers[q.id].indexOf(index);
+    if (idx > -1) answers[q.id].splice(idx, 1);
+    else answers[q.id].push(index);
+  } else {
+    answers[q.id] = index;
+  }
+  renderQuestion();
+}
+
+function updateNextBtn() {
+  const q = questions[currentQuestion];
+  const ans = answers[q.id];
+  const hasAnswer = q.multi ? (ans && ans.length > 0) : (ans !== undefined && ans !== null);
+  document.getElementById('nextBtn').disabled = !hasAnswer;
+}
+
+function nextQuestion() {
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  document.getElementById('quiz').style.display = 'none';
+  const loading = document.getElementById('loading');
+  loading.classList.add('active');
+
+  const messages = [
+    "Analyzing Lexi's taste profile",
+    "Scanning Austin's best restaurants",
+    "Matching flavor preferences",
+    "Curating the perfect picks",
+    "Almost there..."
+  ];
+  let msgIdx = 0;
+  const interval = setInterval(() => {
+    msgIdx++;
+    if (msgIdx < messages.length) {
+      document.getElementById('loadingSubtext').textContent = messages[msgIdx];
+    }
+  }, 600);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    loading.classList.remove('active');
+    const profile = buildProfile();
+    saveProfile(profile);
+    document.getElementById('app').style.display = 'block';
+    renderApp(profile);
+  }, 3200);
+}
+
+// =====================================================
+// PROFILE BUILDER
+// =====================================================
+function buildProfile() {
+  const tagScores = {};
+  questions.forEach(q => {
+    const ans = answers[q.id];
+    if (ans === undefined || ans === null) return;
+    const indices = q.multi ? ans : [ans];
+    indices.forEach(i => {
+      const opt = q.options[i];
+      if (opt.tags) {
+        Object.entries(opt.tags).forEach(([tag, score]) => {
+          tagScores[tag] = (tagScores[tag] || 0) + score;
+        });
+      }
+    });
+  });
+  return { tagScores, answers, createdAt: Date.now() };
+}
+
+// =====================================================
+// RECOMMENDATION ENGINE
+// =====================================================
+function scoreRestaurant(restaurant, profile) {
+  let score = 0;
+  const tags = profile.tagScores;
+  Object.entries(restaurant.tags).forEach(([tag, weight]) => {
+    if (tags[tag]) {
+      score += tags[tag] * weight;
+    }
+    // Negative scores for dealbreakers
+    if (tags[tag] && tags[tag] < 0) {
+      score += tags[tag] * weight;
+    }
+  });
+  // Bonus for high-rated restaurants
+  score += (restaurant.rating - 4.0) * 10;
+  return score;
+}
+
+function getWeeklyPicks(profile, count = 5) {
+  const seen = getSeen();
+  const saved = getSaved();
+  const visited = getVisited();
+  const excluded = new Set([...seen, ...saved.map(s => s.name), ...visited.map(v => v.name)]);
+
+  let available = restaurantDB.filter(r => !excluded.has(r.name));
+
+  // If we've gone through all restaurants, reset seen list but keep saved/visited
+  if (available.length < count) {
+    localStorage.removeItem('lexi_seen');
+    available = restaurantDB.filter(r =>
+      !saved.map(s => s.name).includes(r.name) &&
+      !visited.map(v => v.name).includes(r.name)
+    );
+  }
+
+  const scored = available.map(r => ({
+    ...r,
+    matchScore: scoreRestaurant(r, profile)
+  }));
+
+  scored.sort((a, b) => b.matchScore - a.matchScore);
+
+  // Get top picks with some randomness (pick from top 15 randomly)
+  const topPool = scored.slice(0, Math.min(15, scored.length));
+  const picks = [];
+  const used = new Set();
+  while (picks.length < count && topPool.length > 0) {
+    const idx = Math.floor(Math.random() * Math.min(topPool.length, 10));
+    if (!used.has(idx)) {
+      used.add(idx);
+      picks.push(topPool[idx]);
+    }
+    if (used.size >= topPool.length) break;
+  }
+
+  // Sort by match score
+  picks.sort((a, b) => b.matchScore - a.matchScore);
+
+  // Mark as seen
+  const newSeen = [...seen, ...picks.map(p => p.name)];
+  localStorage.setItem('lexi_seen', JSON.stringify(newSeen));
+
+  return picks;
+}
+
+// =====================================================
+// STORAGE
+// =====================================================
+function saveProfile(profile) { localStorage.setItem('lexi_profile', JSON.stringify(profile)); }
+function loadProfile() {
+  const p = localStorage.getItem('lexi_profile');
+  return p ? JSON.parse(p) : null;
+}
+function getSeen() {
+  const s = localStorage.getItem('lexi_seen');
+  return s ? JSON.parse(s) : [];
+}
+function getSaved() {
+  const s = localStorage.getItem('lexi_saved');
+  return s ? JSON.parse(s) : [];
+}
+function getVisited() {
+  const v = localStorage.getItem('lexi_visited');
+  return v ? JSON.parse(v) : [];
+}
+function saveToSaved(restaurant) {
+  const saved = getSaved();
+  if (!saved.find(s => s.name === restaurant.name)) {
+    saved.push({ name: restaurant.name, cuisine: restaurant.cuisine, price: restaurant.price, savedAt: Date.now() });
+    localStorage.setItem('lexi_saved', JSON.stringify(saved));
+  }
+}
+function markVisited(restaurant) {
+  const visited = getVisited();
+  if (!visited.find(v => v.name === restaurant.name)) {
+    visited.push({ name: restaurant.name, cuisine: restaurant.cuisine, visitedAt: Date.now() });
+    localStorage.setItem('lexi_visited', JSON.stringify(visited));
+  }
+  // Remove from saved
+  const saved = getSaved().filter(s => s.name !== restaurant.name);
+  localStorage.setItem('lexi_saved', JSON.stringify(saved));
+}
+
+// =====================================================
+// RENDER APP
+// =====================================================
+let currentPicks = [];
+
+function renderApp(profile) {
+  renderTasteProfile(profile);
+  renderWeekBadge();
+
+  // Check if we have stored weekly picks still valid
+  const storedWeek = localStorage.getItem('lexi_week');
+  const storedPicks = localStorage.getItem('lexi_picks');
+  const currentWeek = getWeekNumber();
+
+  if (storedWeek === String(currentWeek) && storedPicks) {
+    currentPicks = JSON.parse(storedPicks);
+  } else {
+    currentPicks = getWeeklyPicks(profile);
+    localStorage.setItem('lexi_week', String(currentWeek));
+    localStorage.setItem('lexi_picks', JSON.stringify(currentPicks));
+  }
+
+  renderRestaurants(currentPicks);
+}
+
+function getWeekNumber() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 1);
+  const diff = now - start;
+  return Math.floor(diff / (7 * 24 * 60 * 60 * 1000));
+}
+
+function renderWeekBadge() {
+  const now = new Date();
+  const options = { month: 'short', day: 'numeric', year: 'numeric' };
+  const weekNum = getWeekNumber() - getWeekNumber() + 1; // Week from first use
+  const stored = localStorage.getItem('lexi_first_week');
+  let displayWeek = 1;
+  if (stored) {
+    displayWeek = getWeekNumber() - parseInt(stored) + 1;
+  } else {
+    localStorage.setItem('lexi_first_week', String(getWeekNumber()));
+  }
+  document.getElementById('weekBadge').textContent = `Week ${displayWeek} — ${now.toLocaleDateString('en-US', options)}`;
+}
+
+function renderTasteProfile(profile) {
+  const tags = profile.tagScores;
+  const sorted = Object.entries(tags).sort((a, b) => b[1] - a[1]);
+  const topTags = sorted.filter(([_, v]) => v > 0).slice(0, 12);
+
+  const labelMap = {
+    mexican: '🌮 Mexican', texmex: '🌯 Tex-Mex', japanese: '🍣 Japanese', sushi: '🐟 Sushi',
+    italian: '🍝 Italian', thai: '🍜 Thai', vietnamese: '🍲 Vietnamese', indian: '🥘 Indian',
+    american: '🍔 American', bbq: '🔥 BBQ', mediterranean: '🫒 Mediterranean', korean: '🥘 Korean',
+    spicy: '🌶️ Spice Lover', mild: '🧊 Mild', budget: '💵 Budget', midrange: '💰 Mid-Range',
+    upscale: '💎 Upscale', finedining: '👑 Fine Dining', casual: '😎 Casual', cozy: '🌿 Cozy Vibes',
+    trendy: '📱 Trendy', unique: '✨ Unique', adventurous: '🔥 Adventurous', comfort: '🍕 Comfort Food',
+    brunch: '🥞 Brunch', cocktails: '🍸 Cocktails', wine: '🍷 Wine', beer: '🍺 Beer',
+    romantic: '🕯️ Romantic', groups: '👯 Group-Friendly', hiddengem: '🤫 Hidden Gems',
+    instagrammable: '📸 Insta-Worthy', healthy: '🥗 Health-Conscious', vegetarian: '🥬 Veggie-Friendly',
+    vegan: '🌱 Vegan Options', experience: '🎭 Experience', shareable: '🤝 Shareable Plates',
+    solo: '🧘 Solo Dining', lively: '🎉 Lively', quiet: '🤫 Quiet', east: '🌳 East Austin',
+    soco: '🎸 SoCo', downtown: '🌆 Downtown', north: '🏡 North Austin', slamar: '🛍️ S. Lamar',
+    rainey: '🌊 Rainey St', pasta: '🍝 Pasta', coffee: '☕ Coffee', splurge: '💎 Splurge-Worthy',
+    versatile: '🎯 Versatile', classic: '⭐ Classic', nonalcoholic: '🫧 Non-Alcoholic',
+    intimate: '💕 Intimate', bar: '🍸 Bar Scene', glutenfree: '🚫 Gluten-Free',
+    omnivore: '🥩 Meat Lover', parking: '🅿️ Easy Parking', reservations: '📅 Reservations',
+    nowaits: '⏰ No Long Waits', ambiance: '✨ Great Ambiance', medium_spice: '🌡️ Medium Spice'
+  };
+
+  const maxScore = topTags[0] ? topTags[0][1] : 1;
+  const html = topTags.map(([tag, score]) => {
+    const level = score >= maxScore * 0.7 ? 'high' : score >= maxScore * 0.4 ? 'medium' : 'low';
+    const label = labelMap[tag] || tag;
+    return `<span class="taste-tag ${level}">${label}</span>`;
+  }).join('');
+
+  document.getElementById('tasteTags').innerHTML = html;
+}
+
+function renderRestaurants(picks) {
+  const container = document.getElementById('restaurantList');
+  if (picks.length === 0) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🎉</div>
+      <h3>You've seen all the picks!</h3>
+      <p>Hit shuffle to get a fresh batch.</p>
+    </div>`;
+    return;
+  }
+
+  const maxScore = Math.max(...picks.map(p => p.matchScore));
+  container.innerHTML = picks.map((r, i) => {
+    const matchPct = Math.min(99, Math.round((r.matchScore / maxScore) * 100));
+    const stars = '★'.repeat(Math.round(r.rating)) + '☆'.repeat(5 - Math.round(r.rating));
+    const delay = i * 0.1;
+
+    return `<div class="restaurant-card" style="animation-delay:${delay}s">
+      <div class="restaurant-img" style="background:${r.image}">
+        <span class="match-badge">${matchPct}% Match</span>
+        <span class="cuisine-badge">${r.cuisine}</span>
+      </div>
+      <div class="restaurant-body">
+        <h3>${r.name}</h3>
+        <div class="restaurant-meta">
+          <span class="stars">${stars}</span>
+          <span>${r.rating} (${r.reviews.toLocaleString()} reviews)</span>
+          <span class="price">${r.price}</span>
+          <span>📍 ${r.neighborhood}</span>
+        </div>
+        <p class="restaurant-desc">${r.desc}</p>
+        <div class="restaurant-highlights">
+          ${r.highlights.map(h => `<span class="highlight-tag">${h}</span>`).join('')}
+        </div>
+        <div class="restaurant-menu">
+          <h4>🍽️ Menu Highlights</h4>
+          <div class="menu-items">
+            ${r.menu.map(m => `<div class="menu-item"><span>${m.name}</span><span class="item-price">${m.price}</span></div>`).join('')}
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding:12px;background:#FAFAFA;border-radius:10px;font-size:0.85rem;">
+          <strong>💬 What people say:</strong> "${r.reviewQuote}"
+          <div style="font-size:0.75rem;color:var(--gray);margin-top:4px;">${r.source}</div>
+        </div>
+        <div class="restaurant-actions">
+          <button class="action-btn save" onclick="handleSave('${r.name.replace(/'/g, "\\'")}')">❤️ Save</button>
+          <button class="action-btn visited" onclick="handleVisited('${r.name.replace(/'/g, "\\'")}')">✅ Been Here</button>
+          <button class="action-btn skip" onclick="handleSkip('${r.name.replace(/'/g, "\\'")}')">⏭️ Skip</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function handleSave(name) {
+  const r = restaurantDB.find(r => r.name === name);
+  if (r) {
+    saveToSaved(r);
+    showToast(`❤️ Saved ${name}!`);
+  }
+}
+
+function handleVisited(name) {
+  const r = restaurantDB.find(r => r.name === name);
+  if (r) {
+    markVisited(r);
+    showToast(`✅ Marked ${name} as visited!`);
+  }
+}
+
+function handleSkip(name) {
+  showToast(`⏭️ Skipped ${name}`);
+}
+
+function refreshWeek() {
+  localStorage.removeItem('lexi_picks');
+  localStorage.removeItem('lexi_seen');
+  const profile = loadProfile();
+  currentPicks = getWeeklyPicks(profile);
+  localStorage.setItem('lexi_picks', JSON.stringify(currentPicks));
+  renderRestaurants(currentPicks);
+  showToast('🎲 Fresh picks loaded!');
+}
+
+// =====================================================
+// PANELS & MODALS
+// =====================================================
+function openPanel() {
+  document.getElementById('panelOverlay').classList.add('active');
+  document.getElementById('sidePanel').classList.add('active');
+  renderSavedPanel();
+}
+
+function closePanel() {
+  document.getElementById('panelOverlay').classList.remove('active');
+  document.getElementById('sidePanel').classList.remove('active');
+}
+
+function renderSavedPanel() {
+  const saved = getSaved();
+  const visited = getVisited();
+
+  const emojiMap = {
+    'Mexican': '🌮', 'Japanese': '🍣', 'Italian': '🍝', 'Thai': '🍜',
+    'BBQ': '🔥', 'American': '🍔', 'Mediterranean': '🫒', 'Korean': '🥘',
+    'Vegetarian': '🥬', 'Vietnamese': '🍲', 'Indian': '🥘'
+  };
+
+  document.getElementById('savedList').innerHTML = saved.length === 0
+    ? `<div class="empty-state"><div class="empty-icon">💭</div><p>No saved restaurants yet.<br>Heart a restaurant to save it!</p></div>`
+    : saved.map(s => {
+        const emoji = Object.entries(emojiMap).find(([k]) => s.cuisine.includes(k));
+        return `<div class="saved-item">
+          <div class="saved-emoji">${emoji ? emoji[1] : '🍽️'}</div>
+          <div class="saved-info"><h4>${s.name}</h4><p>${s.cuisine} · ${s.price}</p></div>
+        </div>`;
+      }).join('');
+
+  document.getElementById('visitedList').innerHTML = visited.length === 0
+    ? `<div class="empty-state"><div class="empty-icon">👟</div><p>No visits tracked yet.</p></div>`
+    : visited.map(v => {
+        const emoji = Object.entries(emojiMap).find(([k]) => v.cuisine.includes(k));
+        return `<div class="saved-item">
+          <div class="saved-emoji">${emoji ? emoji[1] : '🍽️'}</div>
+          <div class="saved-info"><h4>${v.name}</h4><p>${v.cuisine} · ${new Date(v.visitedAt).toLocaleDateString()}</p></div>
+        </div>`;
+      }).join('');
+}
+
+function openRetakeModal() {
+  document.getElementById('retakeModal').classList.add('active');
+}
+
+function closeRetakeModal() {
+  document.getElementById('retakeModal').classList.remove('active');
+}
+
+function retakeQuiz() {
+  closeRetakeModal();
+  localStorage.removeItem('lexi_profile');
+  localStorage.removeItem('lexi_picks');
+  localStorage.removeItem('lexi_seen');
+  localStorage.removeItem('lexi_week');
+  currentQuestion = 0;
+  answers = {};
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestion();
+}
+
+// =====================================================
+// TOAST
+// =====================================================
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  toast.style.cssText = `
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: var(--dark); color: white; padding: 12px 24px; border-radius: 50px;
+    font-weight: 600; font-size: 0.9rem; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
+  `;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// =====================================================
+// INIT — check for existing profile on load
+// =====================================================
+window.addEventListener('DOMContentLoaded', () => {
+  const profile = loadProfile();
+  if (profile) {
+    document.getElementById('splashReturnMsg').textContent = 'Welcome back! Your taste profile is ready.';
+    document.querySelector('.start-btn').textContent = "See This Week's Picks";
+  }
+});
+</script>
+</body>
+</html>
